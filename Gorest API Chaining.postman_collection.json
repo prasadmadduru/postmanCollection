@@ -1,0 +1,228 @@
+{
+	"info": {
+		"_postman_id": "5425fe1a-b384-47fa-a94e-47eafaeb20ba",
+		"name": "Gorest API Chaining",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47559390",
+		"_collection_link": "https://krishnaprasadmadduru381-6711963.postman.co/workspace/Prac_work~8b43262a-a8ed-46fb-a9af-5db65dedc52e/collection/47559390-5425fe1a-b384-47fa-a94e-47eafaeb20ba?action=share&source=collection_link&creator=47559390"
+	},
+	"item": [
+		{
+			"name": "New Request",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"var random=Math.random().toString(36).substring(2);\r",
+							"\r",
+							"var userName=\"Ram \"+random;\r",
+							"var userEmail = \"ram\" + random + \"@example.com\";\r",
+							"pm.collectionVariables.set(\"base_url\",\"https://gorest.co.in\")\r",
+							"\r",
+							"pm.collectionVariables.set(\"user_name\",userName);\r",
+							"pm.collectionVariables.set(\"user_email\", userEmail);"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var data=JSON.parse(responseBody)\r",
+							"\r",
+							"pm.collectionVariables.set(\"user_id\",data.id);\r",
+							"\r",
+							"pm.test(\"Status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\"name\":\"{{user_name}}\",\r\n \"gender\":\"male\", \r\n\"email\":\"{{user_email}}\",\r\n \"status\":\"active\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/public/v2/users",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"public",
+						"v2",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/public/v2/users/{{user_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"public",
+						"v2",
+						"users",
+						"{{user_id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=pm.response.json();\r",
+							"pm.test(\"checking the filed are matched\",()=>{\r",
+							"    pm.expect(jsonData.name).to.eql(pm.collectionVariables.get(\"user_name\"));\r",
+							"    pm.expect(jsonData.email).to.eql(pm.collectionVariables.get(\"user_email\"));\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Status code is 200\", function () {   \r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\":\"{{user_name}}\",\r\n    \"gender\":\"male\",\r\n    \"email\":\"{{user_email}}\",\r\n    \"status\":\"inactive\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/public/v2/users/{{user_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"public",
+						"v2",
+						"users",
+						"{{user_id}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.unset(\"user_name\");\r",
+							"pm.collectionVariables.unset(\"user_id\");\r",
+							"pm.collectionVariables.unset(\"user_email\");\r",
+							"pm.collectionVariables.unset(\"base_url\")\r",
+							"\r",
+							"pm.test(\"Status code is 204\", function () { \r",
+							"    pm.response.to.have.status(204);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/public/v2/users/{{user_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"public",
+						"v2",
+						"users",
+						"{{user_id}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "047887c00e3d420fb67fb39edacd5a1a1ed3e2d1991dac234ee12a58e9c26a27",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}
